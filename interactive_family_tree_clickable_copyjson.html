@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Interactive Family Tree – Clickable People</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet CSS & JS (for the interactive map) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <style>
+    #map {
+      height: 520px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div class="max-w-6xl mx-auto p-4 md:p-8">
+    <header class="mb-6">
+      <h1 class="text-3xl md:text-4xl font-bold mb-2">
+        Interactive Family Tree – Garnham · Vivier · Favel · McLeod · Monkman
+      </h1>
+      <p class="text-sm md:text-base text-slate-600">
+        Click names in the tree to see full details, children, and notes. Use the map tab to explore places.
+      </p>
+    </header>
+
+    <!-- Tabs -->
+    <div class="flex gap-2 mb-4">
+      <button id="tab-tree" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white shadow">
+        Family Tree
+      </button>
+      <button id="tab-map" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-200 text-slate-800">
+        Map View
+      </button>
+      <button id="tab-about" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-200 text-slate-800">
+        About / Help
+      </button>
+    </div>
+
+    <!-- FAMILY TREE + DETAIL PANEL -->
+    <section id="view-tree" class="grid md:grid-cols-[2fr,1.1fr] gap-4 items-start">
+      <!-- LEFT: TREE -->
+      <div class="space-y-4">
+        <!-- Monkman -->
+        <details class="bg-white rounded-xl shadow p-4" open>
+          <summary class="cursor-pointer text-lg font-semibold text-emerald-700">
+            Monkman Line (Red River Métis)
+          </summary>
+          <div class="mt-3 text-sm md:text-base space-y-2">
+            <p>
+              The Monkman family is one of the oldest documented Métis families in Manitoba, with deep
+              roots in the Red River Settlement, St. Peters, Clandeboye, and the Lake Winnipeg / Lake Manitoba regions.
+            </p>
+            <ul class="list-disc ml-5 space-y-1">
+              <li>
+                <button class="person-link text-emerald-700 font-semibold underline" data-person-id="joseph-monkman-1810">
+                  Joseph Monkman (b. ~1810, Red River Settlement)
+                </button>
+              </li>
+              <li>
+                <button class="person-link text-emerald-700 font-semibold underline" data-person-id="william-alexander-monkman-1878">
+                  William Alexander Monkman (b. 1878, Clandeboye)
+                </button>
+              </li>
+              <li>
+                <button class="person-link text-emerald-700 font-semibold underline" data-person-id="doris-mcleod-monkman">
+                  Doris McLeod (née Monkman)
+                </button>
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- Vivier -->
+        <details class="bg-white rounded-xl shadow p-4">
+          <summary class="cursor-pointer text-lg font-semibold text-amber-700">
+            Vivier Line (French-Canadian / Métis)
+          </summary>
+          <div class="mt-3 text-sm md:text-base space-y-2">
+            <p>
+              The Vivier family connects your line into the broader French-Canadian and Métis communities of Manitoba.
+            </p>
+            <ul class="list-disc ml-5 space-y-1">
+              <li>
+                <button class="person-link text-amber-700 font-semibold underline" data-person-id="charles-vivier">
+                  Charles Vivier
+                </button>
+              </li>
+              <li>
+                <button class="person-link text-amber-700 font-semibold underline" data-person-id="sally-vivier-1956">
+                  Sally Vivier (b. 1956, Winnipeg)
+                </button>
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- Favel -->
+        <details class="bg-white rounded-xl shadow p-4">
+          <summary class="cursor-pointer text-lg font-semibold text-purple-700">
+            Favel Line (High Bluff / Portage la Prairie)
+          </summary>
+          <div class="mt-3 text-sm md:text-base space-y-2">
+            <p>
+              The Favel family is a Roman Catholic Métis / French-Canadian farm family from High Bluff, Manitoba,
+              with strong military service history in WWII.
+            </p>
+            <p class="font-semibold">Parents</p>
+            <ul class="list-disc ml-5 space-y-1">
+              <li>
+                <button class="person-link text-purple-700 font-semibold underline" data-person-id="joseph-favel-1884">
+                  Joseph Favel (b. 1884 – d. 1929)
+                </button>
+              </li>
+              <li>
+                <button class="person-link text-purple-700 font-semibold underline" data-person-id="mary-ann-favel-1887">
+                  Mary Ann Favel (b. 1887, High Bluff)
+                </button>
+              </li>
+            </ul>
+            <p class="font-semibold mt-2">Children</p>
+            <ul class="list-disc ml-5 space-y-1">
+              <li><button class="person-link text-purple-700 underline" data-person-id="margaret-hatch-1904">Margaret M. (Hatch)</button></li>
+              <li><button class="person-link text-purple-700 underline" data-person-id="katie-favel-1915">Katie (1915–1999)</button></li>
+              <li><button class="person-link text-purple-700 underline" data-person-id="fred-favel-1918">Frederick “Fred” (1918–1946)</button></li>
+              <li><button class="person-link text-purple-700 underline" data-person-id="william-favel-1920">William (1920–1945)</button></li>
+              <li><button class="person-link text-purple-700 underline" data-person-id="charles-henry-favel">Charles Henry</button></li>
+              <li><button class="person-link text-purple-700 underline" data-person-id="robert-leonard-favel">Robert Leonard (~1923)</button></li>
+              <li><button class="person-link text-purple-700 underline" data-person-id="pearl-favel-1926">Pearl (b. 1926)</button></li>
+              <li><button class="person-link text-purple-700 underline" data-person-id="george-favel-child">George (d. 1914)</button></li>
+              <li><button class="person-link text-purple-700 underline" data-person-id="john-j-favel">John J. (d. 1935)</button></li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- Garnham -->
+        <details class="bg-white rounded-xl shadow p-4">
+          <summary class="cursor-pointer text-lg font-semibold text-blue-700">
+            Garnham Line (Suffolk, England → Manitoba)
+          </summary>
+          <div class="mt-3 text-sm md:text-base space-y-2">
+            <p>
+              The Garnham surname comes from East Anglia, particularly Suffolk and Norfolk. Your line starts with an
+              Alfred Garnham born in Hopton, Suffolk, who immigrated to Manitoba in the early 1900s.
+            </p>
+            <ul class="list-disc ml-5 space-y-1">
+              <li>
+                <button class="person-link text-blue-700 font-semibold underline" data-person-id="alfred-garnham-1868">
+                  Alfred Garnham (b. 1868, Hopton, Suffolk)
+                </button>
+              </li>
+              <li>
+                <button class="person-link text-blue-700 font-semibold underline" data-person-id="zella-garnham">
+                  Zella/Zelda (b. ~1890s, Manitoba)
+                </button>
+              </li>
+              <li>
+                <button class="person-link text-blue-700 underline" data-person-id="george-everett-garnham-1928">
+                  George Everett Garnham (1928–2020)
+                </button>
+              </li>
+              <li>
+                <button class="person-link text-blue-700 underline" data-person-id="james-edgar-garnham-1930">
+                  James Edgar Garnham (1930–2015)
+                </button>
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- Your Generation -->
+        <details class="bg-white rounded-xl shadow p-4">
+          <summary class="cursor-pointer text-lg font-semibold text-slate-700">
+            Your Immediate Family & Cousins
+          </summary>
+          <div class="mt-3 text-sm md:text-base space-y-2">
+            <p class="font-semibold">Parents & grandparents</p>
+            <ul class="list-disc ml-5 space-y-1">
+              <li><button class="person-link text-slate-700 underline" data-person-id="ben-garnham-1953">Ben Garnham (b. 1953, Portage)</button></li>
+              <li><button class="person-link text-slate-700 underline" data-person-id="sally-vivier-1956">Sally Vivier (b. 1956, Winnipeg)</button></li>
+            </ul>
+            <p class="font-semibold mt-2">You & sibling</p>
+            <ul class="list-disc ml-5 space-y-1">
+              <li><button class="person-link text-slate-700 underline" data-person-id="danny-garnham">Danny Garnham (you)</button></li>
+              <li><button class="person-link text-slate-700 underline" data-person-id="dave-garnham-1981">Dave Garnham (b. 1981, Calgary)</button></li>
+            </ul>
+            <p class="mt-2 text-xs text-slate-500">
+              Cousins from James & Pearl's other children (Gwen, Ronald, Donald, Brenda, Myrna, Marge) can be added with names later.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- RIGHT: DETAIL PANEL -->
+      <aside class="bg-white rounded-xl shadow p-4 sticky top-4 h-max">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h2 class="text-xl font-semibold">Person Details</h2>
+          <button
+            id="copy-json-btn"
+            class="px-3 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200"
+          >
+            Copy JSON for this person
+          </button>
+        </div>
+        <div id="person-details" class="text-sm md:text-base space-y-2">
+          <p class="text-slate-500">
+            Click any highlighted name in the tree on the left to see full details here, including parents, children, and notes.
+            You can then copy the JSON block for this person to share edits or suggestions.
+          </p>
+        </div>
+        <p id="copy-status" class="mt-2 text-xs text-emerald-600 hidden">
+          JSON copied to clipboard!
+        </p>
+      </aside>
+    </section>
+
+    <!-- MAP VIEW -->
+    <section id="view-map" class="hidden">
+      <div class="bg-white rounded-xl shadow p-4 mb-4 text-sm md:text-base">
+        <h2 class="text-xl font-semibold mb-2">Family Locations Map</h2>
+        <p>
+          This map shows key locations for your family lines. Click a marker to see which people or families are
+          associated with that place.
+        </p>
+        <ul class="list-disc ml-5 mt-2">
+          <li><span class="font-semibold">Blue</span> – Garnham (England / Portage)</li>
+          <li><span class="font-semibold">Purple</span> – Favel (High Bluff / Oakville)</li>
+          <li><span class="font-semibold">Green</span> – Vivier / McLeod / Monkman (Métis)</li>
+          <li><span class="font-semibold">Red</span> – Military / War memorials (Groesbeek, Favel Bay)</li>
+        </ul>
+      </div>
+      <div id="map" class="rounded-xl overflow-hidden shadow"></div>
+    </section>
+
+    <!-- ABOUT VIEW -->
+    <section id="view-about" class="hidden">
+      <div class="bg-white rounded-xl shadow p-4 text-sm md:text-base space-y-3">
+        <h2 class="text-xl font-semibold">About / How to Use</h2>
+        <p>
+          This file is designed to run locally in your browser or be hosted as a simple static website.
+        </p>
+        <ul class="list-disc ml-5 space-y-1">
+          <li>Click names in the <span class="font-semibold">Family Tree</span> tab to load detailed info.</li>
+          <li>Use the <span class="font-semibold">Copy JSON</span> button to copy the data block for that person.</li>
+          <li>Family can send you that JSON with corrections; you can paste it back into the <code>people</code> object in the file.</li>
+          <li>Click the <span class="font-semibold">Map View</span> tab to explore key locations on the interactive map.</li>
+        </ul>
+        <p class="mt-2">
+          To host with GitHub Pages, put this file in a public repository and enable Pages in the repository settings.
+        </p>
+        <p class="mt-2 text-slate-500 text-xs">
+          Editing tip: The family data lives inside a JavaScript object near the bottom of this file (<code>const people = {...}</code>).
+          Replacing or updating a single entry will automatically update the UI.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // --- Tab switching ---
+    const tabTree = document.getElementById("tab-tree");
+    const tabMap = document.getElementById("tab-map");
+    const tabAbout = document.getElementById("tab-about");
+
+    const viewTree = document.getElementById("view-tree");
+    const viewMap = document.getElementById("view-map");
+    const viewAbout = document.getElementById("view-about");
+
+    function setActiveTab(tab) {
+      [tabTree, tabMap, tabAbout].forEach((btn) => {
+        btn.classList.remove("bg-blue-600", "text-white");
+        btn.classList.add("bg-slate-200", "text-slate-800");
+      });
+
+      viewTree.classList.add("hidden");
+      viewMap.classList.add("hidden");
+      viewAbout.classList.add("hidden");
+
+      if (tab === "tree") {
+        tabTree.classList.remove("bg-slate-200");
+        tabTree.classList.add("bg-blue-600", "text-white");
+        viewTree.classList.remove("hidden");
+      } else if (tab === "map") {
+        tabMap.classList.remove("bg-slate-200");
+        tabMap.classList.add("bg-blue-600", "text-white");
+        viewMap.classList.remove("hidden");
+        setTimeout(initMap, 50);
+      } else if (tab === "about") {
+        tabAbout.classList.remove("bg-slate-200");
+        tabAbout.classList.add("bg-blue-600", "text-white");
+        viewAbout.classList.remove("hidden");
+      }
+    }
+
+    tabTree.addEventListener("click", () => setActiveTab("tree"));
+    tabMap.addEventListener("click", () => setActiveTab("map"));
+    tabAbout.addEventListener("click", () => setActiveTab("about"));
+
+    setActiveTab("tree");
+
+    // --- Person data model ---
+    const people = {
+      "joseph-monkman-1810": {
+        name: "Joseph Monkman",
+        years: "b. ~1810",
+        location: "Red River Settlement, Manitoba",
+        parents: [],
+        children: [],
+        notes: [
+          "Early Red River Métis ancestor.",
+          "Appears in parish / local records as a mixed Indigenous–European farmer in the Red River region."
+        ],
+      },
+      "william-alexander-monkman-1878": {
+        name: "William Alexander Monkman",
+        years: "b. 1878",
+        location: "Clandeboye / St. Peters region, Manitoba",
+        parents: ["joseph-monkman-1810"],
+        children: [],
+        notes: [
+          "Documented in Clandeboye area as a farmer and river transport worker.",
+          "Connected to St. Peters Reserve families."
+        ],
+      },
+      "doris-mcleod-monkman": {
+        name: "Doris McLeod (née Monkman)",
+        years: "20th century",
+        location: "Likely St. Peters / Red River region, Manitoba",
+        parents: [], // can be filled in later
+        children: ["sally-vivier-1956"],
+        notes: [
+          "Red River Métis descendant from the Monkman family.",
+          "Married into the McLeod line (Scottish–Métis).",
+        ],
+      },
+      "charles-vivier": {
+        name: "Charles Vivier",
+        years: "",
+        location: "Manitoba, Canada",
+        parents: [],
+        children: ["sally-vivier-1956"],
+        notes: [
+          "French-Canadian / Métis ancestry.",
+          "Father of Sally Vivier.",
+        ],
+      },
+      "sally-vivier-1956": {
+        name: "Sally Vivier",
+        years: "b. 1956",
+        location: "Winnipeg, Manitoba",
+        parents: ["charles-vivier", "doris-mcleod-monkman"],
+        children: ["danny-garnham", "dave-garnham-1981"],
+        notes: [
+          "Mother of Danny and Dave Garnham.",
+          "Connects Vivier + Monkman Métis lines directly into the Garnham family."
+        ],
+      },
+      "joseph-favel-1884": {
+        name: "Joseph Favel",
+        years: "1884–1929",
+        location: "High Bluff, Manitoba",
+        parents: [],
+        children: [
+          "margaret-hatch-1904", "katie-favel-1915", "fred-favel-1918",
+          "william-favel-1920", "charles-henry-favel",
+          "robert-leonard-favel", "pearl-favel-1926",
+          "george-favel-child", "john-j-favel"
+        ],
+        notes: [
+          "Roman Catholic Métis / French-Canadian farmer.",
+          "Died of tuberculosis on 27 June 1929.",
+          "Married Mary Ann (née Favel) on 18 Aug 1903 in Portage la Prairie."
+        ],
+      },
+      "mary-ann-favel-1887": {
+        name: "Mary Ann Favel",
+        years: "b. 1887",
+        location: "High Bluff, Manitoba",
+        parents: [],
+        children: [
+          "margaret-hatch-1904", "katie-favel-1915", "fred-favel-1918",
+          "william-favel-1920", "charles-henry-favel",
+          "robert-leonard-favel", "pearl-favel-1926",
+          "george-favel-child", "john-j-favel"
+        ],
+        notes: [
+          "Roman Catholic mother of nine surviving children, six boys and three girls.",
+          "Widowed in 1929 and continued to run the farm with her children.",
+        ],
+      },
+      "margaret-hatch-1904": {
+        name: "Margaret M. Favel (Hatch)",
+        years: "b. 1904",
+        location: "High Bluff, Manitoba",
+        parents: ["joseph-favel-1884", "mary-ann-favel-1887"],
+        children: [],
+        notes: [
+          "Oldest of the Favel children.",
+        ],
+      },
+      "katie-favel-1915": {
+        name: "Katie Favel",
+        years: "1915–1999",
+        location: "High Bluff / Portage region, Manitoba",
+        parents: ["joseph-favel-1884", "mary-ann-favel-1887"],
+        children: [],
+        notes: [],
+      },
+      "fred-favel-1918": {
+        name: "Frederick “Fred” Favel",
+        years: "1918–1946",
+        location: "High Bluff & Winnipeg, Manitoba",
+        parents: ["joseph-favel-1884", "mary-ann-favel-1887"],
+        children: [],
+        notes: [
+          "Eldest surviving son.",
+          "Served with the Royal Canadian Ordnance Corps (H 37021) in the UK and Italy.",
+          "Married Jean Aymont; son Alfred Joseph (1940–2013).",
+          "Died at Deer Lodge Hospital (Winnipeg) of service-related kidney problems."
+        ],
+      },
+      "william-favel-1920": {
+        name: "Private William Favel",
+        years: "1920–1945",
+        location: "High Bluff, Manitoba → Europe (WWII)",
+        parents: ["joseph-favel-1884", "mary-ann-favel-1887"],
+        children: [],
+        notes: [
+          "Fourth child in the Favel family.",
+          "Spoke English and Cree; described as having Native American appearance.",
+          "Served in multiple units, finally Algonquin Regiment, Royal Canadian Infantry Corps (H 60278).",
+          "Killed in action 3 March 1945 during fighting in the Reichswald, Germany.",
+          "Buried at Groesbeek Canadian War Cemetery (XIV.D.15).",
+          "Honoured with Favel Bay, Girouard Lake, named in 1995.",
+        ],
+      },
+      "charles-henry-favel": {
+        name: "Charles Henry Favel",
+        years: "20th century",
+        location: "High Bluff / Manitoba",
+        parents: ["joseph-favel-1884", "mary-ann-favel-1887"],
+        children: [],
+        notes: [
+          "WWII gunner; enlisted underage to follow brother William.",
+          "Married Della; they had seven children.",
+        ],
+      },
+      "robert-leonard-favel": {
+        name: "Robert Leonard Favel",
+        years: "b. ~1923",
+        location: "High Bluff / Manitoba",
+        parents: ["joseph-favel-1884", "mary-ann-favel-1887"],
+        children: [],
+        notes: [],
+      },
+      "pearl-favel-1926": {
+        name: "Pearl Favel",
+        years: "b. 1926",
+        location: "High Bluff / Portage la Prairie, Manitoba",
+        parents: ["joseph-favel-1884", "mary-ann-favel-1887"],
+        children: [
+          "gwen-garnham-child", "ronald-garnham-child", "ben-garnham-1953",
+          "donald-garnham-child", "brenda-garnham-child", "myrna-garnham-child",
+          "marge-garnham-child"
+        ],
+        notes: [
+          "Youngest daughter of Joseph and Mary Ann Favel.",
+          "Married James Edgar Garnham; they had seven children.",
+          "Kept William's photo on the wall all her life.",
+        ],
+      },
+      "george-favel-child": {
+        name: "George Favel (child)",
+        years: "d. 1914",
+        location: "High Bluff, Manitoba",
+        parents: ["joseph-favel-1884", "mary-ann-favel-1887"],
+        children: [],
+        notes: ["Died young."],
+      },
+      "john-j-favel": {
+        name: "John J. Favel",
+        years: "d. 1935",
+        location: "High Bluff, Manitoba",
+        parents: ["joseph-favel-1884", "mary-ann-favel-1887"],
+        children: [],
+        notes: [
+          "Died 22 July 1935 of tuberculosis.",
+        ],
+      },
+      "alfred-garnham-1868": {
+        name: "Alfred Garnham",
+        years: "b. 1868",
+        location: "Hopton, Suffolk, England → Fannystelle / Portage la Prairie, Manitoba",
+        parents: [],
+        children: ["george-everett-garnham-1928", "james-edgar-garnham-1930"],
+        notes: [
+          "Origin in Hopton, Suffolk – core region for the Garnham surname.",
+          "Likely immigrated to Manitoba between 1905–1912 as a farm labourer / homesteader.",
+        ],
+      },
+      "zella-garnham": {
+        name: "Zella (Zelda) Garnham",
+        years: "b. ~1890s",
+        location: "Manitoba, Canada",
+        parents: [],
+        children: ["george-everett-garnham-1928", "james-edgar-garnham-1930"],
+        notes: [
+          "Married Alfred Garnham.",
+          "Lived in the Fannystelle / Portage / Delta (Lake Manitoba) region.",
+          "Mother of a large family (12 children).",
+        ],
+      },
+      "george-everett-garnham-1928": {
+        name: "George Everett Garnham",
+        years: "1928–2020",
+        location: "Fannystelle / Portage la Prairie, Manitoba",
+        parents: ["alfred-garnham-1868", "zella-garnham"],
+        children: [],
+        notes: [
+          "Born 15 Sep 1928 in Fannystelle; died 16 Sep 2020 in Portage.",
+          "Married Margaret Mary Delorme.",
+          "Children: Alex, Alice, Laura, Marcel.",
+        ],
+      },
+      "james-edgar-garnham-1930": {
+        name: "James Edgar Garnham",
+        years: "1930–2015",
+        location: "Portage la Prairie, Manitoba",
+        parents: ["alfred-garnham-1868", "zella-garnham"],
+        children: [
+          "gwen-garnham-child", "ronald-garnham-child", "ben-garnham-1953",
+          "donald-garnham-child", "brenda-garnham-child", "myrna-garnham-child",
+          "marge-garnham-child"
+        ],
+        notes: [
+          "Born 21 Oct 1930 in Portage la Prairie; died 8 Jul 2015.",
+          "Married Pearl Favel in 1951.",
+          "Large family and strong roots around Portage and Delta (Lake Manitoba).",
+        ],
+      },
+      "gwen-garnham-child": {
+        name: "Gwen (child of James & Pearl)",
+        years: "",
+        location: "Manitoba, Canada",
+        parents: ["james-edgar-garnham-1930", "pearl-favel-1926"],
+        children: [],
+        notes: ["One of James & Pearl's seven children."],
+      },
+      "ronald-garnham-child": {
+        name: "Ronald (child of James & Pearl)",
+        years: "",
+        location: "Manitoba, Canada",
+        parents: ["james-edgar-garnham-1930", "pearl-favel-1926"],
+        children: [],
+        notes: [],
+      },
+      "ben-garnham-1953": {
+        name: "Ben Garnham",
+        years: "b. 1953",
+        location: "Portage la Prairie, Manitoba",
+        parents: ["james-edgar-garnham-1930", "pearl-favel-1926"],
+        children: ["danny-garnham", "dave-garnham-1981"],
+        notes: [
+          "Child of James & Pearl.",
+          "Married/partnered Sally Vivier.",
+        ],
+      },
+      "donald-garnham-child": {
+        name: "Donald (child of James & Pearl)",
+        years: "",
+        location: "Manitoba, Canada",
+        parents: ["james-edgar-garnham-1930", "pearl-favel-1926"],
+        children: [],
+        notes: [],
+      },
+      "brenda-garnham-child": {
+        name: "Brenda (child of James & Pearl)",
+        years: "",
+        location: "Manitoba, Canada",
+        parents: ["james-edgar-garnham-1930", "pearl-favel-1926"],
+        children: [],
+        notes: [],
+      },
+      "myrna-garnham-child": {
+        name: "Myrna (child of James & Pearl)",
+        years: "",
+        location: "Manitoba, Canada",
+        parents: ["james-edgar-garnham-1930", "pearl-favel-1926"],
+        children: [],
+        notes: [],
+      },
+      "marge-garnham-child": {
+        name: "Marge (child of James & Pearl)",
+        years: "",
+        location: "Manitoba, Canada",
+        parents: ["james-edgar-garnham-1930", "pearl-favel-1926"],
+        children: [],
+        notes: [],
+      },
+      "danny-garnham": {
+        name: "Danny Garnham",
+        years: "",
+        location: "",
+        parents: ["ben-garnham-1953", "sally-vivier-1956"],
+        children: [],
+        notes: [
+          "This is you – descendant of Garnham (Suffolk), Favel & Vivier (Métis / French-Canadian), and Monkman (Red River Métis).",
+        ],
+      },
+      "dave-garnham-1981": {
+        name: "Dave Garnham",
+        years: "b. 1981",
+        location: "Calgary, Alberta",
+        parents: ["ben-garnham-1953", "sally-vivier-1956"],
+        children: [],
+        notes: [
+          "Your brother.",
+        ],
+      },
+    };
+
+    let currentPersonId = null;
+    const detailEl = document.getElementById("person-details");
+    const copyBtn = document.getElementById("copy-json-btn");
+    const copyStatus = document.getElementById("copy-status");
+
+    function renderPerson(id) {
+      const p = people[id];
+      currentPersonId = id || null;
+      copyStatus.classList.add("hidden");
+
+      if (!p) {
+        detailEl.innerHTML = "<p class='text-red-600 text-sm'>No data found for this person yet.</p>";
+        return;
+      }
+
+      const parentNames = (p.parents || [])
+        .map((pid) => people[pid]?.name || "(unknown)")
+        .filter(Boolean);
+
+      const childNames = (p.children || [])
+        .map((cid) => people[cid]?.name || "(unknown)")
+        .filter(Boolean);
+
+      let html = "";
+      html += "<h3 class='text-lg font-semibold'>" + p.name + "</h3>";
+      if (p.years || p.location) {
+        html += "<p class='text-sm text-slate-600'>";
+        if (p.years) html += p.years + " ";
+        if (p.location) html += "· " + p.location;
+        html += "</p>";
+      }
+
+      if (parentNames.length) {
+        html += "<div class='mt-2'><span class='font-semibold text-sm'>Parents:</span><ul class='list-disc ml-5 text-sm'>";
+        (p.parents || []).forEach((pid) => {
+          const parent = people[pid];
+          if (parent) {
+            html += "<li><button class='person-link text-blue-700 underline' data-person-id='" + pid + "'>" +
+              parent.name + "</button></li>";
+          }
+        });
+        html += "</ul></div>";
+      }
+
+      if (childNames.length) {
+        html += "<div class='mt-2'><span class='font-semibold text-sm'>Children:</span><ul class='list-disc ml-5 text-sm'>";
+        (p.children || []).forEach((cid) => {
+          const child = people[cid];
+          if (child) {
+            html += "<li><button class='person-link text-blue-700 underline' data-person-id='" + cid + "'>" +
+              child.name + "</button></li>";
+          }
+        });
+        html += "</ul></div>";
+      }
+
+      if (p.notes && p.notes.length) {
+        html += "<div class='mt-3'><span class='font-semibold text-sm'>Notes:</span><ul class='list-disc ml-5 text-sm'>";
+        p.notes.forEach((n) => {
+          html += "<li>" + n + "</li>";
+        });
+        html += "</ul></div>";
+      }
+
+      detailEl.innerHTML = html;
+      attachPersonClickHandlers(); // reattach because we injected new buttons
+    }
+
+    function attachPersonClickHandlers() {
+      const links = document.querySelectorAll(".person-link");
+      links.forEach((el) => {
+        el.onclick = (e) => {
+          e.preventDefault();
+          const id = el.getAttribute("data-person-id");
+          if (id) renderPerson(id);
+        };
+      });
+    }
+
+    attachPersonClickHandlers();
+
+    // Copy JSON button
+    copyBtn.addEventListener("click", async () => {
+      copyStatus.classList.add("hidden");
+      if (!currentPersonId || !people[currentPersonId]) {
+        alert("Select a person in the tree first, then try copying.");
+        return;
+      }
+      const obj = { id: currentPersonId, ...people[currentPersonId] };
+      const json = JSON.stringify(obj, null, 2);
+      try {
+        await navigator.clipboard.writeText(json);
+        copyStatus.textContent = "JSON copied to clipboard!";
+        copyStatus.classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        alert("Could not copy to clipboard in this browser. You can still inspect the data in the HTML file.");
+      }
+    });
+
+    // --- Map logic ---
+    const places = [
+      {
+        id: "hopton",
+        name: "Hopton, Suffolk, England",
+        lat: 52.41,
+        lng: 0.85,
+        color: "blue",
+        people: [
+          "Alfred Garnham (b. 1868 – origin)",
+        ],
+      },
+      {
+        id: "high-bluff",
+        name: "High Bluff, Manitoba, Canada",
+        lat: 49.98,
+        lng: -98.28,
+        color: "purple",
+        people: [
+          "Joseph & Mary Ann Favel (farm)",
+          "Children: Margaret, Katie, Fred, William, Charles Henry, Robert, Pearl",
+        ],
+      },
+      {
+        id: "portage",
+        name: "Portage la Prairie, Manitoba, Canada",
+        lat: 49.972,
+        lng: -98.291,
+        color: "blue",
+        people: [
+          "James Edgar & Pearl (Favel) Garnham",
+          "Ben Garnham (b. 1953)",
+          "Many Garnham relatives",
+        ],
+      },
+      {
+        id: "oakville",
+        name: "Oakville, Manitoba, Canada",
+        lat: 49.93,
+        lng: -97.96,
+        color: "purple",
+        people: [
+          "William Favel – farm labour for W. Stewart",
+        ],
+      },
+      {
+        id: "winnipeg",
+        name: "Winnipeg, Manitoba, Canada",
+        lat: 49.895,
+        lng: -97.138,
+        color: "green",
+        people: [
+          "Birthplace of Sally Vivier (1956)",
+          "Deer Lodge Hospital (Fred Favel's death)",
+        ],
+      },
+      {
+        id: "calgary",
+        name: "Calgary, Alberta, Canada",
+        lat: 51.044,
+        lng: -114.071,
+        color: "blue",
+        people: [
+          "Birthplace of Dave Garnham (1981)",
+        ],
+      },
+      {
+        id: "st-peters",
+        name: "St. Peters / Red River Region, Manitoba, Canada",
+        lat: 50.25,
+        lng: -96.5,
+        color: "green",
+        people: [
+          "Early Monkman ancestors (Red River Métis)",
+          "Likely region for Doris McLeod (née Monkman)",
+        ],
+      },
+      {
+        id: "clandeboye",
+        name: "Clandeboye, Manitoba, Canada",
+        lat: 50.27,
+        lng: -96.99,
+        color: "green",
+        people: [
+          "William Alexander Monkman (b. 1878)",
+        ],
+      },
+      {
+        id: "groesbeek",
+        name: "Groesbeek Canadian War Cemetery, Netherlands",
+        lat: 51.776,
+        lng: 5.939,
+        color: "red",
+        people: [
+          "Grave of Private William Favel (Algonquin Regiment)",
+        ],
+      },
+      {
+        id: "favel-bay",
+        name: "Favel Bay, Girouard Lake, Northern Manitoba",
+        lat: 55.0,
+        lng: -96.5,
+        color: "red",
+        people: [
+          "Bay named in honour of Private William Favel (1995)",
+        ],
+      },
+    ];
+
+    let mapInstance = null;
+
+    function colorToLeaflet(color) {
+      return {
+        radius: 8,
+        fillColor: color,
+        color: "#222",
+        weight: 1,
+        opacity: 1,
+        fillOpacity: 0.9,
+      };
+    }
+
+    function initMap() {
+      if (mapInstance) {
+        mapInstance.invalidateSize();
+        return;
+      }
+
+      mapInstance = L.map("map").setView([50, -97], 4);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors",
+      }).addTo(mapInstance);
+
+      places.forEach((place) => {
+        const colorMap = {
+          blue: "#2563eb",
+          purple: "#7c3aed",
+          green: "#16a34a",
+          red: "#dc2626",
+        };
+        const marker = L.circleMarker(
+          [place.lat, place.lng],
+          colorToLeaflet(colorMap[place.color] || "#2563eb")
+        );
+        marker.addTo(mapInstance);
+
+        const popupHtml =
+          "<strong>" +
+          place.name +
+          "</strong><br/><ul style='padding-left:1rem;margin:0;'>" +
+          place.people
+            .map((p) => "<li>" + p + "</li>")
+            .join("") +
+          "</ul>";
+
+        marker.bindPopup(popupHtml);
+      });
+    }
+  </script>
+</body>
+</html>
